@@ -94,7 +94,7 @@ public class TaskSingleService {
     LocalDate dateCompletion = taskSingleUpdate.dateCompletion();
     if (dateCompletion != null) {
       taskToUpdate.setDateCompletion(dateCompletion);
-      if(taskToUpdate.getParentTask().getTaskFrequency() != TaskFrequency.INCIDENTAL) {
+      if (taskToUpdate.getParentTask().getTaskFrequency() != TaskFrequency.INCIDENTAL) {
         createNextTask(taskToUpdate);
       }
     }
@@ -110,8 +110,7 @@ public class TaskSingleService {
     if (parentTask.getTaskFrequency() == TaskFrequency.MONTHLY) {
       sb.append(" ").append(LocalDate.now(ZoneId.of("Europe/Warsaw")).getMonth().name());
       nextTask.setDeadline(deadline.plusMonths(1));
-    }
-    else if (parentTask.getTaskFrequency() == TaskFrequency.YEARLY) {
+    } else if (parentTask.getTaskFrequency() == TaskFrequency.YEARLY) {
       sb.append(" ").append(LocalDate.now(ZoneId.of("Europe/Warsaw")).getYear());
       nextTask.setDeadline(deadline.plusYears(1));
     }

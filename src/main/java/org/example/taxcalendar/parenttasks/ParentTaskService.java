@@ -33,6 +33,24 @@ public class ParentTaskService {
   }
 
   /**
+   * Method for mapping a {@link ParentTask} to a {@link ParentTaskResponse}.
+   *
+   * @param parentTask the parent task to map.
+   * @return the mapped {@link ParentTaskResponse}.
+   */
+  public static ParentTaskResponse mapToParentTaskResponse(ParentTask parentTask) {
+    return new ParentTaskResponse(
+        parentTask.getId(),
+        parentTask.getName(),
+        parentTask.getDateStart(),
+        parentTask.getDateDeactivated(),
+        parentTask.getTaskFrequency(),
+        parentTask.getReminderTimeDays(),
+        ClientService.changeClientToClientResponse(parentTask.getClient())
+    );
+  }
+
+  /**
    * Method for creating new {@link ParentTask} with trimmed name to {@link ParentTasksRepository}.
    *
    * @param parentTaskRequest task request received from controller.
@@ -53,21 +71,21 @@ public class ParentTaskService {
     createSingleTaskForParentTask(parentTask, parentTaskRequest.firstDeadline());
     return mapToParentTaskResponse(parentTask);
   }
-  private TaskSingle createSingleTaskForParentTask(ParentTask parentTask, LocalDate firstDateDeadline) {
+
+  private void createSingleTaskForParentTask(ParentTask parentTask,
+      LocalDate firstDateDeadline) {
     TaskSingle taskSingle = new TaskSingle();
     StringBuilder sb = new StringBuilder(parentTask.getName());
     if (parentTask.getTaskFrequency() == TaskFrequency.MONTHLY) {
       sb.append(" ").append(LocalDate.now(ZoneId.of("Europe/Warsaw")).getMonth().name());
-    }
-    else if (parentTask.getTaskFrequency() == TaskFrequency.YEARLY) {
+    } else if (parentTask.getTaskFrequency() == TaskFrequency.YEARLY) {
       sb.append(" ").append(LocalDate.now(ZoneId.of("Europe/Warsaw")).getYear());
     }
     taskSingle.setName(sb.toString());
     taskSingle.setParentTask(parentTask);
     taskSingle.setDateCompletion(null);
     taskSingle.setDeadline(firstDateDeadline);
-    taskSingle = taskSingleRepository.save(taskSingle);
-    return taskSingle;
+    taskSingleRepository.save(taskSingle);
   }
 
   /**
@@ -86,24 +104,6 @@ public class ParentTaskService {
   public List<ParentTaskResponse> getParentTaskAll() {
     List<ParentTask> parentTask = parentTaskRepository.findAll().stream().toList();
     return parentTask.stream().map(ParentTaskService::mapToParentTaskResponse).toList();
-  }
-
-  /**
-   * Method for mapping a {@link ParentTask} to a {@link ParentTaskResponse}.
-   *
-   * @param parentTask the parent task to map.
-   * @return the mapped {@link ParentTaskResponse}.
-   */
-  public static ParentTaskResponse mapToParentTaskResponse(ParentTask parentTask) {
-    return new ParentTaskResponse(
-        parentTask.getId(),
-        parentTask.getName(),
-        parentTask.getDateStart(),
-        parentTask.getDateDeactivated(),
-        parentTask.getTaskFrequency(),
-        parentTask.getReminderTimeDays(),
-        ClientService.changeClientToClientResponse(parentTask.getClient())
-    );
   }
 
   /**

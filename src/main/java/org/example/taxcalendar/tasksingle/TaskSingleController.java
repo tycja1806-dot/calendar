@@ -49,7 +49,7 @@ public class TaskSingleController {
   /**
    * Updates a single task with new information.
    *
-   * @param id the ID of the task to update
+   * @param id               the ID of the task to update
    * @param taskSingleUpdate a DTO containing the updated task information
    * @return a TaskSingleResponse containing the updated task data
    */
