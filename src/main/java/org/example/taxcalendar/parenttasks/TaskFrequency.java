@@ -5,7 +5,6 @@ package org.example.taxcalendar.parenttasks;
  *
  */
 public enum TaskFrequency {
-
   MONTHLY,
   YEARLY,
   INCIDENTAL,

@@ -2,9 +2,12 @@ package org.example.taxcalendar.tasksingle;
 
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.example.taxcalendar.parenttasks.ParentTask;
 import org.example.taxcalendar.parenttasks.ParentTaskService;
+import org.example.taxcalendar.parenttasks.TaskFrequency;
 import org.example.taxcalendar.tasksingle.dto.TaskSingleResponse;
 import org.example.taxcalendar.tasksingle.dto.TaskSingleUpdate;
 import org.springframework.stereotype.Service;
@@ -37,9 +40,8 @@ public class TaskSingleService {
    * @return a TaskSingleResponse containing the task data
    */
   public static TaskSingleResponse changeTaskSingeToTaskSingleResponse(TaskSingle taskSingle) {
-    return new TaskSingleResponse(taskSingle.getId(), taskSingle.getNameTask(),
-        taskSingle.getDateCompletion(), taskSingle.getDeadline(), taskSingle.getTaskFrequency(),
-        taskSingle.getDeactivationDate(),
+    return new TaskSingleResponse(taskSingle.getId(), taskSingle.getName(),
+        taskSingle.getDateCompletion(), taskSingle.getDeadline(),
         ParentTaskService.mapToParentTaskResponse(taskSingle.getParentTask()));
   }
 
@@ -81,9 +83,9 @@ public class TaskSingleService {
     TaskSingle taskToUpdate = taskSingleRepository.findById(id)
         .orElseThrow(() -> new IllegalArgumentException(generateExceptionMessage(id)));
 
-    String name = taskSingleUpdate.nameTask();
+    String name = taskSingleUpdate.name();
     if (name != null) {
-      taskToUpdate.setNameTask(name);
+      taskToUpdate.setName(name);
     }
     LocalDate deadline = taskSingleUpdate.deadline();
     if (deadline != null) {
@@ -92,8 +94,30 @@ public class TaskSingleService {
     LocalDate dateCompletion = taskSingleUpdate.dateCompletion();
     if (dateCompletion != null) {
       taskToUpdate.setDateCompletion(dateCompletion);
+      if(taskToUpdate.getParentTask().getTaskFrequency() != TaskFrequency.INCIDENTAL) {
+        createNextTask(taskToUpdate);
+      }
     }
     taskToUpdate = taskSingleRepository.save(taskToUpdate);
     return changeTaskSingeToTaskSingleResponse(taskToUpdate);
+  }
+
+  private void createNextTask(TaskSingle taskToUpdate) {
+    TaskSingle nextTask = new TaskSingle();
+    ParentTask parentTask = taskToUpdate.getParentTask();
+    StringBuilder sb = new StringBuilder(parentTask.getName());
+    LocalDate deadline = taskToUpdate.getDeadline();
+    if (parentTask.getTaskFrequency() == TaskFrequency.MONTHLY) {
+      sb.append(" ").append(LocalDate.now(ZoneId.of("Europe/Warsaw")).getMonth().name());
+      nextTask.setDeadline(deadline.plusMonths(1));
+    }
+    else if (parentTask.getTaskFrequency() == TaskFrequency.YEARLY) {
+      sb.append(" ").append(LocalDate.now(ZoneId.of("Europe/Warsaw")).getYear());
+      nextTask.setDeadline(deadline.plusYears(1));
+    }
+    nextTask.setName(sb.toString());
+    nextTask.setParentTask(parentTask);
+    nextTask.setDateCompletion(null);
+    taskSingleRepository.save(nextTask);
   }
 }

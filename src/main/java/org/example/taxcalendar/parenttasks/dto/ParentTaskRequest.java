@@ -10,6 +10,7 @@ import org.example.taxcalendar.parenttasks.TaskFrequency;
  */
 public record ParentTaskRequest(@NotBlank(message = "Name cannot be null or empty.") String name,
                                 @NotNull LocalDate dateStart, @NotNull TaskFrequency taskFrequency,
-                                @NotNull Integer reminderTimeDays, @NotNull Long clientId) {
+                                @NotNull Integer reminderTimeDays, @NotNull Long clientId,
+                                LocalDate firstDeadline) {
 
 }

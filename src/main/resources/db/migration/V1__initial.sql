@@ -26,8 +26,8 @@ CREATE TABLE "liabilities-single"
     id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     liability_id    BIGINT    NOT NULL,
     name            TEXT      NOT NULL,
-    deadline        TIMESTAMP NOT NULL,
-    date_completion TIMESTAMP,
+    deadline        DATE NOT NULL,
+    date_completion DATE,
     CONSTRAINT fk_liabilities
         FOREIGN KEY (liability_id)
             REFERENCES "liabilities-of-clients" (id)

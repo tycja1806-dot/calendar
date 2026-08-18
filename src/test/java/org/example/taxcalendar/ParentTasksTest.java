@@ -9,6 +9,7 @@ import org.example.taxcalendar.client.ClientRepository;
 import org.example.taxcalendar.parenttasks.ParentTask;
 import org.example.taxcalendar.parenttasks.ParentTasksRepository;
 import org.example.taxcalendar.parenttasks.TaskFrequency;
+import org.example.taxcalendar.tasksingle.TaskSingleRepository;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -43,6 +44,8 @@ class ParentTasksTest {
   @Autowired
   private ParentTasksRepository parentTasksRepository;
   @Autowired
+  private TaskSingleRepository taskSingleRepository;
+  @Autowired
   private MockMvc mockMvc;
 
   private static @NotNull ParentTask getParentTask1(Client client) {
@@ -67,6 +70,7 @@ class ParentTasksTest {
 
   @AfterEach
   void tearDown() {
+    taskSingleRepository.deleteAll();
     parentTasksRepository.deleteAll();
     clientRepository.deleteAll();
   }
@@ -80,7 +84,8 @@ class ParentTasksTest {
           "dateStart": "2021-02-02",
           "taskFrequency": "MONTHLY",
           "reminderTimeDays": 1,
-          "clientId": %d
+          "clientId": %d,
+          "firstDeadline": "2021-02-20"
         }
         """.formatted(client.getId());
 

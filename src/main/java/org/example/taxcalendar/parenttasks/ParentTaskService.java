@@ -1,6 +1,7 @@
 package org.example.taxcalendar.parenttasks;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.example.taxcalendar.client.Client;
@@ -9,6 +10,8 @@ import org.example.taxcalendar.client.ClientService;
 import org.example.taxcalendar.parenttasks.dto.ParentTaskRequest;
 import org.example.taxcalendar.parenttasks.dto.ParentTaskRequestUpdate;
 import org.example.taxcalendar.parenttasks.dto.ParentTaskResponse;
+import org.example.taxcalendar.tasksingle.TaskSingle;
+import org.example.taxcalendar.tasksingle.TaskSingleRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +25,8 @@ public class ParentTaskService {
 
   private final ClientRepository clientRepository;
   private final ParentTasksRepository parentTaskRepository;
+  private final TaskSingleRepository taskSingleRepository;
+
 
   public static String generateExceptionMessage(long id) {
     return "Parent task with id %d not found".formatted(id);
@@ -45,7 +50,24 @@ public class ParentTaskService {
     parentTask.setDateStart(parentTaskRequest.dateStart());
     parentTask.setReminderTimeDays(parentTaskRequest.reminderTimeDays());
     parentTask = parentTaskRepository.save(parentTask);
+    createSingleTaskForParentTask(parentTask, parentTaskRequest.firstDeadline());
     return mapToParentTaskResponse(parentTask);
+  }
+  private TaskSingle createSingleTaskForParentTask(ParentTask parentTask, LocalDate firstDateDeadline) {
+    TaskSingle taskSingle = new TaskSingle();
+    StringBuilder sb = new StringBuilder(parentTask.getName());
+    if (parentTask.getTaskFrequency() == TaskFrequency.MONTHLY) {
+      sb.append(" ").append(LocalDate.now(ZoneId.of("Europe/Warsaw")).getMonth().name());
+    }
+    else if (parentTask.getTaskFrequency() == TaskFrequency.YEARLY) {
+      sb.append(" ").append(LocalDate.now(ZoneId.of("Europe/Warsaw")).getYear());
+    }
+    taskSingle.setName(sb.toString());
+    taskSingle.setParentTask(parentTask);
+    taskSingle.setDateCompletion(null);
+    taskSingle.setDeadline(firstDateDeadline);
+    taskSingle = taskSingleRepository.save(taskSingle);
+    return taskSingle;
   }
 
   /**
